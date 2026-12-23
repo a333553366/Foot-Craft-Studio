@@ -1,0 +1,1071 @@
+{% assign cfg = app.metafields.footer_craft.config_v2.value %}
+
+{% assign active_tpl = block.settings.template_override | default: 'app_default' %}
+{% if active_tpl == 'app_default' %}
+  {% assign active_tpl = cfg.templateId | default: 'split_studio' %}
+{% endif %}
+
+{% assign bg_color = cfg.bgColor | default: '#0b0f19' %}
+{% assign text_color = cfg.textColor | default: '#f8fafc' %}
+{% assign muted_color = cfg.mutedColor | default: '#94a3b8' %}
+{% assign accent_color = cfg.accentColor | default: '#ffffff' %}
+{% assign accent_text = cfg.accentText | default: '#0b0f19' %}
+{% assign border_color = cfg.borderColor | default: '#1e293b' %}
+{% assign is_light = false %}
+{% if cfg != blank and cfg.isLight == true %}
+  {% assign is_light = true %}
+{% endif %}
+
+{% assign pal_ovr = block.settings.palette_override | default: 'app_default' %}
+{% case pal_ovr %}
+  {% when 'obsidian' %}
+    {% assign bg_color = '#0b0f19' %}{% assign text_color = '#f8fafc' %}{% assign muted_color = '#94a3b8' %}
+    {% assign accent_color = '#ffffff' %}{% assign accent_text = '#0b0f19' %}{% assign border_color = '#1e293b' %}{% assign is_light = false %}
+  {% when 'porcelain' %}
+    {% assign bg_color = '#f6f7f9' %}{% assign text_color = '#0f172a' %}{% assign muted_color = '#475569' %}
+    {% assign accent_color = '#0f172a' %}{% assign accent_text = '#ffffff' %}{% assign border_color = '#dfe3ea' %}{% assign is_light = true %}
+  {% when 'linen' %}
+    {% assign bg_color = '#f4efe6' %}{% assign text_color = '#26211c' %}{% assign muted_color = '#63594f' %}
+    {% assign accent_color = '#26211c' %}{% assign accent_text = '#faf7f2' %}{% assign border_color = '#e2d9cb' %}{% assign is_light = true %}
+  {% when 'indigo' %}
+    {% assign bg_color = '#121a3a' %}{% assign text_color = '#f8fafc' %}{% assign muted_color = '#b4c2e5' %}
+    {% assign accent_color = '#f59e0b' %}{% assign accent_text = '#111827' %}{% assign border_color = '#23305e' %}{% assign is_light = false %}
+  {% when 'forest' %}
+    {% assign bg_color = '#132a23' %}{% assign text_color = '#f3f7f5' %}{% assign muted_color = '#a7c2b7' %}
+    {% assign accent_color = '#e6dcc8' %}{% assign accent_text = '#132a23' %}{% assign border_color = '#214237' %}{% assign is_light = false %}
+  {% when 'espresso' %}
+    {% assign bg_color = '#1e1714' %}{% assign text_color = '#faf5f0' %}{% assign muted_color = '#c1b0a3' %}
+    {% assign accent_color = '#e7c9a9' %}{% assign accent_text = '#1e1714' %}{% assign border_color = '#362b25' %}{% assign is_light = false %}
+{% endcase %}
+
+{% assign is_full = true %}
+{% if cfg != blank and cfg.fullWidth == false %}
+  {% assign is_full = false %}
+{% endif %}
+
+{% assign surface_style = cfg.surfaceStyle | default: 'bordered' %}
+{% assign radius_px = cfg.radius | default: 16 %}
+{% assign pad_y = cfg.paddingY | default: 52 %}
+{% assign font_scale = cfg.fontScale | default: 'standard' %}
+{% assign base_size = '14px' %}
+{% if font_scale == 'compact' %}{% assign base_size = '13px' %}{% elsif font_scale == 'relaxed' %}{% assign base_size = '15px' %}{% endif %}
+
+{% assign show_payments = true %}
+{% if cfg != blank and cfg.showPaymentIcons == false %}{% assign show_payments = false %}{% endif %}
+{% assign mono_payments = false %}
+{% if cfg != blank and cfg.monoPayments == true %}{% assign mono_payments = true %}{% endif %}
+{% assign show_socials = true %}
+{% if cfg != blank and cfg.showSocials == false %}{% assign show_socials = false %}{% endif %}
+{% assign show_top = true %}
+{% if cfg != blank and cfg.showBackToTop == false %}{% assign show_top = false %}{% endif %}
+{% assign show_promo = true %}
+{% if cfg != blank and cfg.showPromoBar == false %}{% assign show_promo = false %}{% endif %}
+
+{% assign brand_name = cfg.brandName | default: shop.name %}
+{% assign tagline = cfg.tagline | default: 'Thoughtfully designed essentials crafted for everyday durability.' %}
+{% assign contact_email = cfg.contactEmail | default: shop.email %}
+{% assign business_hours = cfg.businessHours | default: 'Mon–Fri · 9:00 AM – 6:00 PM' %}
+{% assign support_note = cfg.supportNote | default: 'Friendly email support for orders, sizing, and returns.' %}
+{% assign copyright_text = cfg.copyrightText | default: 'All rights reserved.' %}
+{% assign assurance_pill = cfg.assurancePill | default: 'Secure shopping' %}
+
+{% assign promo_eyebrow = cfg.promoEyebrow | default: 'Need help?' %}
+{% assign promo_text = cfg.promoText | default: 'Explore our catalog or reach out to our team for sizing and order guidance.' %}
+{% assign promo_btn = cfg.promoButton | default: 'Shop collection' %}
+{% assign promo_url = cfg.promoUrl | default: '/collections/all' %}
+
+{% assign nl_heading = cfg.newsletterHeading | default: 'Stay in the loop' %}
+{% assign nl_subtext = cfg.newsletterSubtext | default: 'Early access to new arrivals, restocks, and store updates.' %}
+{% assign nl_placeholder = cfg.newsletterPlaceholder | default: 'Enter your email address' %}
+{% assign nl_btn = cfg.newsletterButton | default: 'Subscribe' %}
+{% assign nl_success = cfg.newsletterSuccess | default: "You're subscribed. Check your inbox for updates." %}
+
+{% assign s_ig = cfg.socials.instagram | default: '' %}
+{% assign s_tt = cfg.socials.tiktok | default: '' %}
+{% assign s_fb = cfg.socials.facebook | default: '' %}
+{% assign s_yt = cfg.socials.youtube | default: '' %}
+{% assign s_x = cfg.socials.x | default: '' %}
+{% assign has_socials = false %}
+{% if show_socials %}
+  {% if s_ig != blank or s_tt != blank or s_fb != blank or s_yt != blank or s_x != blank %}
+    {% assign has_socials = true %}
+  {% endif %}
+{% endif %}
+
+{% capture payment_icons_html %}
+  {% if show_payments and shop.enabled_payment_types.size > 0 %}
+    <div class="fc2-payments{% if mono_payments %} fc2-payments-mono{% endif %}" aria-label="Accepted payment methods">
+      {% for type in shop.enabled_payment_types %}
+        {{ type | payment_type_svg_tag: class: 'fc2-pay-svg' }}
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endcapture %}
+
+{% capture social_icons_html %}
+  {% if has_socials %}
+    <div class="fc2-socials">
+      {% if s_ig != blank %}
+        <a class="fc2-social-btn" href="{{ s_ig | escape }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+      {% endif %}
+      {% if s_tt != blank %}
+        <a class="fc2-social-btn" href="{{ s_tt | escape }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+        </a>
+      {% endif %}
+      {% if s_fb != blank %}
+        <a class="fc2-social-btn" href="{{ s_fb | escape }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+      {% endif %}
+      {% if s_yt != blank %}
+        <a class="fc2-social-btn" href="{{ s_yt | escape }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        </a>
+      {% endif %}
+      {% if s_x != blank %}
+        <a class="fc2-social-btn" href="{{ s_x | escape }}" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endcapture %}
+
+{% capture back_to_top_html %}
+  {% if show_top %}
+    <button type="button" class="fc2-top-btn" data-fc2-top aria-label="Back to top">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <span>Top</span>
+    </button>
+  {% endif %}
+{% endcapture %}
+
+{% assign has_custom_badges = false %}
+{% if cfg.trustBadges != blank and cfg.trustBadges.size > 0 %}
+  {% assign has_custom_badges = true %}
+{% endif %}
+{% assign fallback_badges = 'shield|Secure Checkout|Encrypted payment protection;;truck|Tracked Delivery|Clear updates from dispatch to door;;refresh|Easy Returns|Straightforward return instructions;;chat|Dedicated Support|Real help via email when needed' | split: ';;' %}
+
+{% capture trust_cards_html %}
+  {% for i in (0..3) %}
+    {% if has_custom_badges %}
+      {% assign b = cfg.trustBadges[i] %}
+      {% if b == blank or b.enabled == false %}{% continue %}{% endif %}
+      {% assign b_icon = b.icon | default: 'shield' %}
+      {% assign b_title = b.title | default: '' %}
+      {% assign b_sub = b.subtitle | default: '' %}
+    {% else %}
+      {% assign raw_fb = fallback_badges[i] | split: '|' %}
+      {% assign b_icon = raw_fb[0] %}
+      {% assign b_title = raw_fb[1] %}
+      {% assign b_sub = raw_fb[2] %}
+    {% endif %}
+    <div class="fc2-card fc2-badge-card">
+      <div class="fc2-icon-box" aria-hidden="true">
+        {% case b_icon %}
+          {% when 'truck' %}
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="5" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v4h-7V9z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          {% when 'refresh' %}
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>
+          {% when 'chat' %}
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12z"/></svg>
+          {% when 'lock' %}
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          {% when 'star' %}
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+          {% else %}
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        {% endcase %}
+      </div>
+      <div class="fc2-badge-text">
+        <h3 class="fc2-badge-title">{{ b_title | escape }}</h3>
+        {% if b_sub != blank %}
+          <p class="fc2-badge-sub">{{ b_sub | escape }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+{% endcapture %}
+
+<style>
+  .fc2-root,
+  .fc2-root * {
+    box-sizing: border-box;
+  }
+  .fc2-root {
+    width: 100%;
+    position: relative;
+    background-color: var(--fc-bg);
+    color: var(--fc-text);
+    padding: var(--fc-pad-y) 24px;
+    font-family: inherit;
+    font-size: var(--fc-font-size);
+    line-height: 1.5;
+  }
+  .fc2-full {
+    box-shadow: 0 0 0 100vmax var(--fc-bg);
+    clip-path: inset(0 -100vmax);
+  }
+  .fc2-boxed {
+    border-radius: var(--fc-radius);
+    border: 1px solid var(--fc-border);
+    overflow: hidden;
+  }
+  .fc2-surface-flat {
+    --fc-card-bg: transparent;
+    --fc-card-border: transparent;
+    --fc-card-shadow: none;
+  }
+  .fc2-tone-dark.fc2-surface-bordered {
+    --fc-card-bg: rgba(255, 255, 255, 0.045);
+    --fc-card-border: var(--fc-border);
+    --fc-card-shadow: none;
+  }
+  .fc2-tone-dark.fc2-surface-elevated {
+    --fc-card-bg: rgba(255, 255, 255, 0.065);
+    --fc-card-border: var(--fc-border);
+    --fc-card-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  }
+  .fc2-tone-light.fc2-surface-bordered {
+    --fc-card-bg: #ffffff;
+    --fc-card-border: var(--fc-border);
+    --fc-card-shadow: none;
+  }
+  .fc2-tone-light.fc2-surface-elevated {
+    --fc-card-bg: #ffffff;
+    --fc-card-border: var(--fc-border);
+    --fc-card-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+  }
+  .fc2-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .fc2-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .fc2-card {
+    background: var(--fc-card-bg);
+    border: 1px solid var(--fc-card-border);
+    border-radius: var(--fc-radius);
+    box-shadow: var(--fc-card-shadow);
+    padding: 22px;
+    min-width: 0;
+  }
+  .fc2-badge-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease;
+  }
+  .fc2-badge-card:hover {
+    transform: translateY(-2px);
+  }
+  .fc2-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--fc-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--fc-text);
+  }
+  .fc2-badge-title {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 700;
+    color: var(--fc-text);
+  }
+  .fc2-badge-sub {
+    margin: 3px 0 0;
+    font-size: 0.9em;
+    color: var(--fc-muted);
+    overflow-wrap: anywhere;
+  }
+  .fc2-pill {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--fc-border);
+    color: var(--fc-muted);
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Newsletter form */
+  .fc2-nl-heading {
+    margin: 0;
+    font-size: 1.65em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--fc-text);
+  }
+  .fc2-nl-sub {
+    margin: 6px 0 0;
+    font-size: 0.95em;
+    color: var(--fc-muted);
+  }
+  .fc2-nl-form {
+    margin-top: 18px;
+  }
+  .fc2-nl-row {
+    display: flex;
+    gap: 8px;
+    max-width: 480px;
+  }
+  .fc2-nl-input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--fc-border);
+    background: transparent;
+    color: var(--fc-text);
+    font-size: 0.95em;
+    outline: none;
+  }
+  .fc2-nl-input::placeholder {
+    color: var(--fc-muted);
+  }
+  .fc2-nl-input:focus {
+    border-color: var(--fc-text);
+  }
+  .fc2-nl-btn {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--fc-accent);
+    color: var(--fc-accent-text);
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+  }
+  .fc2-nl-btn:hover {
+    opacity: 0.88;
+  }
+  .fc2-nl-btn:focus-visible,
+  .fc2-top-btn:focus-visible,
+  .fc2-social-btn:focus-visible,
+  .fc2-promo-btn:focus-visible {
+    outline: 2px solid var(--fc-text);
+    outline-offset: 2px;
+  }
+  .fc2-nl-msg {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.9em;
+  }
+  .fc2-nl-success {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+  }
+  .fc2-nl-error {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+  }
+  .fc2-nl-error ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  /* 模板 1: Bento Split */
+  .fc2-bento-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .fc2-bento-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px;
+  }
+  .fc2-bento-badges {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* 模板 2: Editorial Hub */
+  .fc2-hub-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 36px;
+    padding: 24px 28px;
+  }
+  .fc2-hub-top .fc2-nl-form {
+    margin-top: 0;
+    width: 100%;
+    max-width: 440px;
+  }
+  .fc2-hub-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .fc2-brand-head {
+    margin: 0 0 10px;
+    font-size: 1.45em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .fc2-brand-tag {
+    margin: 0 0 14px;
+    color: var(--fc-muted);
+    max-width: 310px;
+    font-size: 0.95em;
+  }
+  .fc2-acc {
+    border: none;
+  }
+  .fc2-col-head {
+    list-style: none;
+    cursor: default;
+    pointer-events: none;
+    margin: 0 0 12px;
+    font-size: 0.8em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fc-text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fc2-col-head::-webkit-details-marker {
+    display: none;
+  }
+  .fc2-acc-icon {
+    display: none;
+    font-size: 1.2em;
+    color: var(--fc-muted);
+    line-height: 1;
+  }
+  .fc2-col-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .fc2-col-list a {
+    color: var(--fc-muted);
+    text-decoration: none;
+    font-size: 0.95em;
+    overflow-wrap: anywhere;
+  }
+  .fc2-col-list a:hover {
+    color: var(--fc-text);
+    text-decoration: underline;
+  }
+
+  /* 模板 3: Promo Strip */
+  .fc2-promo-banner {
+    border-radius: var(--fc-radius);
+    background-color: var(--fc-accent);
+    color: var(--fc-accent-text);
+    padding: 22px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .fc2-promo-eyebrow {
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.78;
+    margin-bottom: 4px;
+  }
+  .fc2-promo-copy {
+    margin: 0;
+    font-size: 1.15em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .fc2-promo-btn {
+    padding: 11px 20px;
+    border-radius: 999px;
+    background-color: var(--fc-accent-text);
+    color: var(--fc-accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92em;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+  }
+  .fc2-promo-btn:hover {
+    opacity: 0.88;
+  }
+  .fc2-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .fc2-row-4 .fc2-badge-card {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  /* 模板 4: Trust Deck + Support Desk */
+  .fc2-deck-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .fc2-support-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px;
+  }
+  .fc2-support-link {
+    color: var(--fc-text);
+    font-weight: 600;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  /* 模板 5: Minimal Wordmark */
+  .fc2-wm-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .fc2-wm-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+  .fc2-wm-nav a {
+    color: var(--fc-text);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .fc2-wm-nav a:hover {
+    text-decoration: underline;
+  }
+  .fc2-wordmark {
+    margin: 28px 0;
+    text-align: center;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    font-size: clamp(2.4rem, 9vw, 6.8rem);
+    color: var(--fc-text);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    opacity: 0.94;
+  }
+
+  /* Bottom bar & shared utilities */
+  .fc2-bottom {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--fc-border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .fc2-bottom-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .fc2-copy {
+    margin: 0;
+    font-size: 0.88em;
+    color: var(--fc-muted);
+  }
+  .fc2-payments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .fc2-payments-mono .fc2-pay-svg {
+    filter: grayscale(1);
+    opacity: 0.78;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+  .fc2-payments-mono .fc2-pay-svg:hover {
+    filter: none;
+    opacity: 1;
+  }
+  .fc2-pay-svg {
+    height: 24px;
+    width: auto;
+    display: block;
+  }
+  .fc2-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fc2-social-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--fc-border);
+    color: var(--fc-text);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .fc2-social-btn:hover {
+    background-color: rgba(128, 128, 128, 0.16);
+  }
+  .fc2-top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--fc-border);
+    background: transparent;
+    color: var(--fc-text);
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .fc2-top-btn:hover {
+    background-color: rgba(128, 128, 128, 0.16);
+  }
+
+  @media (max-width: 989px) {
+    .fc2-bento-layout,
+    .fc2-deck-layout {
+      grid-template-columns: 1fr;
+    }
+    .fc2-hub-top {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .fc2-hub-top .fc2-nl-form {
+      max-width: none;
+    }
+    .fc2-hub-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fc2-row-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 749px) {
+    .fc2-root {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .fc2-bento-main,
+    .fc2-hub-top,
+    .fc2-support-card {
+      padding: 20px;
+    }
+    .fc2-hub-cols {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .fc2-hub-cols > div:first-child {
+      padding-bottom: 20px;
+      margin-bottom: 8px;
+    }
+    .fc2-acc {
+      border-top: 1px solid var(--fc-border);
+      padding: 14px 0;
+    }
+    .fc2-col-head {
+      cursor: pointer;
+      pointer-events: auto;
+      margin-bottom: 0;
+    }
+    .fc2-acc-icon {
+      display: inline-block;
+    }
+    .fc2-acc[open] .fc2-acc-icon::before {
+      content: "−";
+    }
+    .fc2-acc:not([open]) .fc2-acc-icon::before {
+      content: "+";
+    }
+    .fc2-col-list {
+      margin-top: 12px;
+    }
+    .fc2-promo-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 20px;
+    }
+    .fc2-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  @media (max-width: 560px) {
+    .fc2-bento-badges,
+    .fc2-row-4 {
+      grid-template-columns: 1fr;
+    }
+    .fc2-nl-row {
+      flex-direction: column;
+    }
+    .fc2-nl-btn {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fc2-badge-card,
+    .fc2-pay-svg,
+    .fc2-nl-btn,
+    .fc2-promo-btn {
+      transition: none;
+    }
+  }
+</style>
+
+<div
+  id="fc2-{{ block.id }}"
+  class="fc2-root {% if is_full %}fc2-full{% else %}fc2-boxed{% endif %} {% if is_light %}fc2-tone-light{% else %}fc2-tone-dark{% endif %} fc2-surface-{{ surface_style }}"
+  style="--fc-bg: {{ bg_color | escape }}; --fc-text: {{ text_color | escape }}; --fc-muted: {{ muted_color | escape }}; --fc-accent: {{ accent_color | escape }}; --fc-accent-text: {{ accent_text | escape }}; --fc-border: {{ border_color | escape }}; --fc-radius: {{ radius_px }}px; --fc-pad-y: {{ pad_y }}px; --fc-font-size: {{ base_size }};"
+>
+  <div class="fc2-inner">
+    {% case active_tpl %}
+      {% when 'luxe_brand_hub' %}
+        <div class="fc2-card fc2-hub-top">
+          <div>
+            <h2 class="fc2-nl-heading">{{ nl_heading | escape }}</h2>
+            <p class="fc2-nl-sub">{{ nl_subtext | escape }}</p>
+          </div>
+          {% assign nl_form_id = 'fc2-nl-' | append: block.id %}
+          {% form 'customer', id: nl_form_id, class: 'fc2-nl-form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            {% if form.posted_successfully? %}
+              <div class="fc2-nl-msg fc2-nl-success" role="status">{{ nl_success | escape }}</div>
+            {% elsif form.errors %}
+              <div class="fc2-nl-msg fc2-nl-error" role="alert">{{ form.errors | default_errors }}</div>
+            {% endif %}
+            <div class="fc2-nl-row">
+              <label class="fc2-sr-only" for="fc2-email-{{ block.id }}">Email address</label>
+              <input
+                id="fc2-email-{{ block.id }}"
+                class="fc2-nl-input"
+                type="email"
+                name="contact[email]"
+                value="{{ form.email | escape }}"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="off"
+                placeholder="{{ nl_placeholder | escape }}"
+                required
+              >
+              <button type="submit" class="fc2-nl-btn">{{ nl_btn | escape }}</button>
+            </div>
+          {% endform %}
+        </div>
+
+        <div class="fc2-hub-cols">
+          <div>
+            <h2 class="fc2-brand-head">{{ brand_name | escape }}</h2>
+            <p class="fc2-brand-tag">{{ tagline | escape }}</p>
+            {{ social_icons_html }}
+          </div>
+
+          {% if cfg.columns != blank and cfg.columns.size > 0 %}
+            {% for col in cfg.columns %}
+              <details class="fc2-acc" open>
+                <summary class="fc2-col-head">
+                  <span>{{ col.title | escape }}</span>
+                  <span class="fc2-acc-icon" aria-hidden="true"></span>
+                </summary>
+                <ul class="fc2-col-list">
+                  {% for lnk in col.links %}
+                    {% unless lnk.label == blank %}
+                      <li><a href="{{ lnk.url | default: '/' | escape }}">{{ lnk.label | escape }}</a></li>
+                    {% endunless %}
+                  {% endfor %}
+                </ul>
+              </details>
+            {% endfor %}
+          {% else %}
+            <details class="fc2-acc" open>
+              <summary class="fc2-col-head"><span>Shop</span><span class="fc2-acc-icon" aria-hidden="true"></span></summary>
+              <ul class="fc2-col-list">
+                <li><a href="/">Home</a></li>
+                <li><a href="/collections/all">All Products</a></li>
+                <li><a href="/search">Search</a></li>
+              </ul>
+            </details>
+            <details class="fc2-acc" open>
+              <summary class="fc2-col-head"><span>Policies</span><span class="fc2-acc-icon" aria-hidden="true"></span></summary>
+              <ul class="fc2-col-list">
+                <li><a href="/policies/privacy-policy">Privacy Policy</a></li>
+                <li><a href="/policies/refund-policy">Refund Policy</a></li>
+                <li><a href="/policies/terms-of-service">Terms of Service</a></li>
+              </ul>
+            </details>
+            <details class="fc2-acc" open>
+              <summary class="fc2-col-head"><span>Support</span><span class="fc2-acc-icon" aria-hidden="true"></span></summary>
+              <ul class="fc2-col-list">
+                <li><a href="/policies/shipping-policy">Shipping Policy</a></li>
+                <li><a href="/cart">Your Cart</a></li>
+              </ul>
+            </details>
+          {% endif %}
+        </div>
+
+        <div class="fc2-bottom">
+          <p class="fc2-copy">&copy; {{ 'now' | date: '%Y' }} {{ brand_name | escape }}. {{ copyright_text | escape }}</p>
+          <div class="fc2-bottom-right">
+            {{ payment_icons_html }}
+            {{ back_to_top_html }}
+          </div>
+        </div>
+
+      {% when 'spotlight_promo' %}
+        {% if show_promo %}
+          <div class="fc2-promo-banner">
+            <div>
+              {% if promo_eyebrow != blank %}
+                <div class="fc2-promo-eyebrow">{{ promo_eyebrow | escape }}</div>
+              {% endif %}
+              <p class="fc2-promo-copy">{{ promo_text | escape }}</p>
+            </div>
+            {% if promo_btn != blank %}
+              <a class="fc2-promo-btn" href="{{ promo_url | escape }}">{{ promo_btn | escape }} &rarr;</a>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="fc2-row-4">
+          {{ trust_cards_html }}
+        </div>
+
+        {% if payment_icons_html != blank or show_top %}
+          <div class="fc2-bottom">
+            {{ payment_icons_html }}
+            <div class="fc2-bottom-right">
+              {{ back_to_top_html }}
+            </div>
+          </div>
+        {% endif %}
+
+      {% when 'modern_trust_grid' %}
+        <div class="fc2-deck-layout">
+          <div class="fc2-bento-badges">
+            {{ trust_cards_html }}
+          </div>
+          <div class="fc2-card fc2-support-card">
+            <div>
+              <span class="fc2-pill">Support Desk</span>
+              <h2 class="fc2-brand-head" style="margin-top: 12px;">{{ brand_name | escape }}</h2>
+              <p class="fc2-brand-tag" style="margin-bottom: 10px;">{{ support_note | escape }}</p>
+              {% if contact_email != blank %}
+                <p style="margin: 0 0 6px;">
+                  <a class="fc2-support-link" href="mailto:{{ contact_email | escape }}">{{ contact_email | escape }}</a>
+                </p>
+              {% endif %}
+              {% if business_hours != blank %}
+                <p class="fc2-copy">{{ business_hours | escape }}</p>
+              {% endif %}
+            </div>
+            {{ social_icons_html }}
+          </div>
+        </div>
+
+        {% if payment_icons_html != blank or show_top %}
+          <div class="fc2-bottom">
+            {{ payment_icons_html }}
+            <div class="fc2-bottom-right">
+              {{ back_to_top_html }}
+            </div>
+          </div>
+        {% endif %}
+
+      {% when 'minimal_wordmark' %}
+        <div class="fc2-wm-top">
+          <nav class="fc2-wm-nav" aria-label="Footer navigation">
+            {% if cfg.minimalLinks != blank and cfg.minimalLinks.size > 0 %}
+              {% for lnk in cfg.minimalLinks %}
+                {% unless lnk.label == blank %}
+                  <a href="{{ lnk.url | default: '/' | escape }}">{{ lnk.label | escape }}</a>
+                {% endunless %}
+              {% endfor %}
+            {% else %}
+              <a href="/">Home</a>
+              <a href="/collections/all">Shop</a>
+              <a href="/search">Search</a>
+              <a href="/cart">Cart</a>
+            {% endif %}
+          </nav>
+          {{ social_icons_html }}
+        </div>
+
+        <div class="fc2-wordmark">{{ brand_name | escape }}</div>
+
+        <div class="fc2-bottom" style="margin-top: 0;">
+          <p class="fc2-copy">&copy; {{ 'now' | date: '%Y' }} {{ brand_name | escape }}. {{ copyright_text | escape }}</p>
+          <div class="fc2-bottom-right">
+            {{ payment_icons_html }}
+            {{ back_to_top_html }}
+          </div>
+        </div>
+
+      {% else %}
+        <div class="fc2-bento-layout">
+          <div class="fc2-card fc2-bento-main">
+            {% if assurance_pill != blank %}
+              <span class="fc2-pill">{{ assurance_pill | escape }}</span>
+            {% endif %}
+            <h2 class="fc2-nl-heading">{{ nl_heading | escape }}</h2>
+            <p class="fc2-nl-sub">{{ nl_subtext | escape }}</p>
+
+            {% assign nl_form_id = 'fc2-nl-' | append: block.id %}
+            {% form 'customer', id: nl_form_id, class: 'fc2-nl-form' %}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+              {% if form.posted_successfully? %}
+                <div class="fc2-nl-msg fc2-nl-success" role="status">{{ nl_success | escape }}</div>
+              {% elsif form.errors %}
+                <div class="fc2-nl-msg fc2-nl-error" role="alert">{{ form.errors | default_errors }}</div>
+              {% endif %}
+              <div class="fc2-nl-row">
+                <label class="fc2-sr-only" for="fc2-email-{{ block.id }}">Email address</label>
+                <input
+                  id="fc2-email-{{ block.id }}"
+                  class="fc2-nl-input"
+                  type="email"
+                  name="contact[email]"
+                  value="{{ form.email | escape }}"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  placeholder="{{ nl_placeholder | escape }}"
+                  required
+                >
+                <button type="submit" class="fc2-nl-btn">{{ nl_btn | escape }}</button>
+              </div>
+            {% endform %}
+          </div>
+
+          <div class="fc2-bento-badges">
+            {{ trust_cards_html }}
+          </div>
+        </div>
+
+        {% if payment_icons_html != blank or show_top %}
+          <div class="fc2-bottom">
+            {{ payment_icons_html }}
+            <div class="fc2-bottom-right">
+              {{ back_to_top_html }}
+            </div>
+          </div>
+        {% endif %}
+    {% endcase %}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById("fc2-{{ block.id }}");
+    if (!root) return;
+
+    var topBtn = root.querySelector("[data-fc2-top]");
+    if (topBtn) {
+      topBtn.addEventListener("click", function () {
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      });
+    }
+
+    var accs = root.querySelectorAll("details.fc2-acc");
+    if (accs.length > 0 && window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 749px)");
+      var syncAcc = function (isMobile) {
+        accs.forEach(function (d) {
+          if (isMobile) d.removeAttribute("open");
+          else d.setAttribute("open", "");
+        });
+      };
+      if (mq.matches) syncAcc(true);
+      var onChange = function (e) {
+        if (!e.matches) syncAcc(false);
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "FootCraft Studio",
+  "target": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "template_override",
+      "label": "Template override",
+      "default": "app_default",
+      "options": [
+        { "value": "app_default", "label": "Use App Dashboard selection" },
+        { "value": "split_studio", "label": "Bento Trust + Signup" },
+        { "value": "luxe_brand_hub", "label": "Editorial Full Footer" },
+        { "value": "spotlight_promo", "label": "Promo CTA + Trust Strip" },
+        { "value": "modern_trust_grid", "label": "Trust Deck + Support Desk" },
+        { "value": "minimal_wordmark", "label": "Giant Wordmark Footer" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "palette_override",
+      "label": "Color palette override",
+      "default": "app_default",
+      "options": [
+        { "value": "app_default", "label": "Use App Dashboard colors" },
+        { "value": "obsidian", "label": "Obsidian Dark" },
+        { "value": "porcelain", "label": "Porcelain Light" },
+        { "value": "linen", "label": "Warm Linen" },
+        { "value": "indigo", "label": "Midnight Indigo" },
+        { "value": "forest", "label": "Forest Sage" },
+        { "value": "espresso", "label": "Espresso Warm" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": "Customize layouts, content, colors, and navigation inside the FootCraft Studio app."
+    }
+  ]
+}
+{% endschema %}
